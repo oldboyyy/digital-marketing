@@ -1,0 +1,246 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body><title>Birge Student Housing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE everyday tool
+   IDEA every room is a till receipt: what you really pay, with the unknown lines visibly missing
+   PICTURE the cost strip on each room, measured against the student's own budget line
+   COLOUR deep teal band, white paper, navy ink, yellow hatch only for "not confirmed"
+   TYPE Onest (Latin, Russian, Kazakh)
+   LAYOUT laptop: limits left, rooms right; phone: limits on top, rooms under */
+:root{color-scheme:light dark;--bg:light-dark(#e6f1f0,#0b1a22);--paper:light-dark(#ffffff,#12262f);--ink:light-dark(#102a3c,#e8f2f3);--soft:light-dark(#47606e,#a9c0c8);--line:light-dark(#b9d0d0,#2c4751);--teal:light-dark(#0b6b70,#4fc3c3);--band:#0a4f55;--rent:light-dark(#0b6b70,#3fb3b3);--util:light-dark(#6db3ae,#22777b);--warn:light-dark(#ffcf3f,#e0b02c);--warnbg:light-dark(#fff3cc,#3a3215);--bad:light-dark(#a6262f,#ff9a94);--on:light-dark(#ffffff,#06181c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,Arial,sans-serif;overflow-x:clip;accent-color:var(--teal)}
+::selection{background:var(--warn);color:#102a3c}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:#fff;padding-block:16px 0}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.tag{margin:6px 0 14px;max-width:60ch}
+.langs{display:flex;gap:4px}
+.langs button{background:none;border:1px solid #ffffff66;color:#fff;border-radius:8px;min-width:44px;min-height:44px;font:600 15px Onest,Arial;cursor:pointer}
+.langs [aria-pressed=true]{background:#fff;color:#0a4f55}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;font:600 16px Onest,Arial;padding:12px 14px;min-height:48px;cursor:pointer;white-space:nowrap;flex:0 0 auto;border-radius:10px 10px 0 0}
+nav [aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:22px 110px}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:18px;line-height:1.25;margin:0}
+p{margin:0 0 10px}
+.soft{color:var(--soft)}
+.note{font-size:14px;color:var(--soft)}
+.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.limits,.paper{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.f{margin-bottom:14px}
+.f output{float:right;font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px}
+input[type=number],input[type=text],select,textarea{width:100%;font:16px Onest,Arial;padding:10px 12px;min-height:46px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)}
+.rooms{display:grid;gap:14px}
+.room h3{margin-bottom:2px}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.total{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:inline-block;font-weight:600;font-size:14px;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.st.ok{background:var(--teal);color:var(--on);border-color:transparent}
+.st.unk{background:var(--warn);color:#102a3c;border-color:transparent}
+.st.no{color:var(--bad);border-color:currentColor}
+.strip{position:relative;height:30px;margin:26px 0 8px;display:flex;background:var(--bg);border-radius:6px}
+.strip i{display:block;height:100%}
+.strip i:first-child{border-radius:6px 0 0 6px}
+.r{background:var(--rent)}
+.u{background:var(--util)}
+.q{background:repeating-linear-gradient(135deg,var(--warn) 0 6px,var(--warnbg) 6px 12px)}
+.strip b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.strip em{position:absolute;top:-24px;font:600 13px Onest,Arial;white-space:nowrap;transform:translateX(-50%)}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:8px 0;gap:0 12px}
+dt,dd{margin:0;padding:6px 0;border-bottom:1px dashed var(--line)}
+dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+dd.miss{background:var(--warnbg);padding-inline:8px;border-radius:4px}
+.sum{font-weight:800}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.b{font:600 15px Onest,Arial;min-height:44px;padding:9px 16px;border-radius:9px;border:1px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
+.b:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.b.p{background:var(--teal);color:var(--on)}
+.b:disabled{opacity:.55;cursor:default}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0;color:var(--teal)}
+.hid{background:var(--paper);border:1px dashed var(--soft);border-radius:12px;padding:4px 16px;margin-top:14px}
+.hid p{border-bottom:1px solid var(--line);padding:8px 0;margin:0}
+ul{margin:6px 0 10px;padding-left:20px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--paper);font-size:15px}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+td{font-variant-numeric:tabular-nums}
+td.best{font-weight:800}
+td.miss{background:var(--warnbg)}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;margin-bottom:6px;padding:0}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt label{font-weight:500;margin:0;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--paper)}
+.two{display:grid;gap:0 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#say{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;max-width:90vw}
+#test{position:sticky;bottom:0;background:var(--band);color:#fff;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow:auto}
+#test .b{border-color:#fff;color:#fff}
+#test .b.p{background:var(--warn);color:#102a3c;border-color:transparent}
+#test p label{font-weight:400}
+#test input,#test textarea{background:#fff;color:#102a3c}
+#test .opt label{background:none;border-color:#ffffff66}
+@media(min-width:860px){.cols{grid-template-columns:300px minmax(0,1fr)}.limits{position:sticky;top:14px;align-self:start}}
+</style>
+<header class="g"><div class="wrap"><div class="top"><h1>Birge</h1><div class="langs" id="langs"></div></div><p class="tag" id="tag"></p><nav id="nav" aria-label="Birge"></nav></div></header>
+<main class="g"><div class="wrap" id="view"></div></main>
+<div id="say" role="status" hidden></div>
+<section id="test" class="g" hidden></section>
+<script>
+{
+const T={
+en:{tag:'Find a place. Choose how you live together.',n:['Find a room','Compare','Check a listing','Household'],lim:'Your limits',bud:'Monthly budget, your share',com:'Commute to SDU, one way',mon:'Moving in',min:'min',any:'Any date',months:['Dec 2026','Jan 2027','Feb 2027'],found:'Rooms within your limits',demo:'Demo rooms: addresses, prices and dates are invented to show how the service works.',ok:'Fits your limits',unk:'Total not confirmed',no:'Outside your limits',pm:'per month',from:'from',rent:'Rent share',util:'Utilities share',dep:'Deposit share',fee:'Agent fee share',cash:'Cash to move in',mtot:'Monthly total',nc:'not confirmed',add:'Add to compare',rem:'Remove from compare',ask:'Ask before you go',copy:'Copy questions',copied:'Questions copied',copyno:'Copy was blocked. Select the text by hand.',cost:'Full cost',chk:'Listing checked',never:'not checked yet',you:'You confirmed it is available',chkm:'A check means we confirmed the room was available on that date. It does not certify the owner, the people or safety.',perm:'Owner allows sharing',yes:'yes',req:'Request contact',sent:'Request recorded in this demo. Contacts open only if both sides agree.',rep:'Report a problem',repd:'Report recorded in this demo. A moderator would review it.',ppl:'people in total',cashl:'Cash you have to move in',nolim:'no limit',rm:'not enough move-in cash',srt:'Sort by',srts:['Monthly cost','Move-in cash','Commute'],wi:'Monthly share if more or fewer people split this flat',wn:'Only if the owner allows that number.',fill:'Fill in the owner’s answers',sv:'Update',del:'Delete',clr:'Clear everything saved on this device',cld:'Cleared',ad:'Paste the ad text',adb:'Read the numbers',adn:'Nothing is sent anywhere. Check every number: the text may mean something else.',ad0:'No price found. Type the numbers yourself.',ad1:'Found',adp:'The price was per person, so the flat total is that price times the number of people.',tod:'Room is available today',own:'Owner agreed',fr:'Copy for a friend',frd:'Comparison copied',frt:'My Birge comparison',hidden:'Rooms left out',ro:'over budget',rc:'too far',rd:'available too late',zero:'No room fits. Raise one limit or look at the rooms left out.',cmp0:'Add two or three rooms to see them side by side.',low:'lowest',unkn:'Still unknown',none:'nothing',hh:'Household',hd:'discuss',hm:'same answer',hs:'answer the household questions to compare',ck:'Check a listing you found',ckp:'Paste the numbers from Krisha.kz, OLX or a Telegram post. Leave a field empty if the ad does not say. Birge shows what is missing.',name:'Name it',r1:'Rent, whole flat (₸/month)',r2:'People sharing, with you',r3:'Utilities, whole flat (₸/month)',r4:'Deposit, whole flat (₸)',r5:'Agent fee, total (₸)',r6:'Commute (minutes)',go:'Work out my cost',bad:'Enter the rent and how many people share.',mine:'My listing',hhp:'Four optional questions about sharing a home. No score, only topics to talk about before moving in. Skip any of them.',skip:'Skip',q:{pay:['Rent and bills',['Paid on a fixed day','Agreed each month']],clean:['Cleaning',['A weekly rota','Everyone cleans up after themselves']],sleep:['Quiet hours',['After 22:00','After midnight','No fixed hours']],priv:['Personal things',['Ask before using','Share freely']]},qs:{util:'What do utilities cost per month in winter, and who pays them?',dep:'How much is the deposit and when is it returned?',fee:'Is there an agent or any other fee?',chk:'Is the room still available today?',perm:'Does the owner allow one more tenant, and is it written in the agreement?',com:'Which stop is nearest, and how long is the ride to SDU at 8:00?',always:'Can I see the room and meet the people who live there before paying?'}},
+ru:{tag:'Найди жильё. Решите, как жить вместе.',n:['Найти комнату','Сравнить','Проверить объявление','Быт'],lim:'Твои условия',bud:'Бюджет в месяц, твоя доля',com:'Дорога до SDU, в одну сторону',mon:'Когда заезд',min:'мин',any:'Любая дата',months:['дек. 2026','янв. 2027','фев. 2027'],found:'Комнаты в твоих условиях',demo:'Демо-комнаты: адреса, цены и даты придуманы, чтобы показать работу сервиса.',ok:'Подходит',unk:'Сумма не подтверждена',no:'Не подходит',pm:'в месяц',from:'от',rent:'Доля аренды',util:'Доля коммуналки',dep:'Доля депозита',fee:'Доля комиссии',cash:'Нужно при заезде',mtot:'Итого в месяц',nc:'не указано',add:'К сравнению',rem:'Убрать из сравнения',ask:'Спроси заранее',copy:'Скопировать вопросы',copied:'Вопросы скопированы',copyno:'Копирование запрещено. Выдели текст вручную.',cost:'Полная стоимость',chk:'Объявление проверено',never:'ещё не проверено',you:'Ты узнал(а), что комната свободна',chkm:'Проверка значит, что в этот день комната была свободна. Она не гарантирует честность хозяина, соседей или безопасность.',perm:'Хозяин разрешает подселение',yes:'да',req:'Запросить контакт',sent:'Запрос записан в демо. Контакты откроются, только если согласны обе стороны.',rep:'Пожаловаться',repd:'Жалоба записана в демо. Её рассмотрел бы модератор.',ppl:'всего жильцов',cashl:'Сколько есть на заезд',nolim:'без лимита',rm:'не хватит на заезд',srt:'Сортировка',srts:['По сумме в месяц','По сумме при заезде','По дороге'],wi:'Доля в месяц, если жильцов больше или меньше',wn:'Только если хозяин разрешит столько жильцов.',fill:'Впиши ответы хозяина',sv:'Обновить',del:'Удалить',clr:'Стереть всё сохранённое на этом устройстве',cld:'Стёрто',ad:'Вставь текст объявления',adb:'Найти цифры',adn:'Текст никуда не отправляется. Проверь каждую цифру: в тексте могло быть другое.',ad0:'Цена не найдена. Впиши цифры сам(а).',ad1:'Найдено',adp:'Цена была за человека, поэтому сумма за квартиру равна цене на число жильцов.',tod:'Комната свободна сегодня',own:'Хозяин согласен',fr:'Скопировать для друга',frd:'Сравнение скопировано',frt:'Моё сравнение в Birge',hidden:'Не вошли в список',ro:'дороже бюджета',rc:'далеко',rd:'освободится позже',zero:'Ничего не подошло. Измени одно условие или посмотри, что не вошло.',cmp0:'Добавь две или три комнаты, чтобы сравнить их рядом.',low:'минимум',unkn:'Что ещё неизвестно',none:'ничего',hh:'Быт',hd:'обсудить',hm:'совпадает',hs:'ответь на вопросы о быте, чтобы сравнить',ck:'Проверь найденное объявление',ckp:'Впиши цифры с Krisha.kz, OLX или из Telegram. Если в объявлении чего-то нет, оставь поле пустым. Birge покажет, чего не хватает.',name:'Название',r1:'Аренда всей квартиры (₸/мес)',r2:'Сколько человек, с тобой',r3:'Коммуналка за квартиру (₸/мес)',r4:'Депозит за квартиру (₸)',r5:'Комиссия, всего (₸)',r6:'Дорога (минуты)',go:'Посчитать мою долю',bad:'Укажи аренду и сколько человек делят квартиру.',mine:'Моё объявление',hhp:'Четыре необязательных вопроса о совместном быте. Без баллов: только темы для разговора до заезда. Любой можно пропустить.',skip:'Пропустить',q:{pay:['Аренда и счета',['Платим в один день','Договариваемся каждый месяц']],clean:['Уборка',['График на неделю','Каждый убирает за собой']],sleep:['Тишина',['После 22:00','После полуночи','Без правил']],priv:['Личные вещи',['Сначала спросить','Делимся свободно']]},qs:{util:'Сколько коммуналка в месяц зимой и кто её платит?',dep:'Какой депозит и когда его возвращают?',fee:'Есть ли комиссия или другие платежи?',chk:'Комната ещё свободна сегодня?',perm:'Хозяин согласен на ещё одного жильца, и указано ли это в договоре?',com:'Какая остановка ближе и сколько ехать до SDU к 8:00?',always:'Можно ли посмотреть комнату и познакомиться с жильцами до оплаты?'}},
+kk:{tag:'Баспана тап. Бірге қалай тұратыныңды таңда.',n:['Бөлме табу','Салыстыру','Хабарландыруды тексеру','Тұрмыс'],lim:'Сенің шарттарың',bud:'Айлық бюджет, сенің үлесің',com:'SDU-ға дейін жол, бір бағыт',mon:'Көшу айы',min:'мин',any:'Кез келген күн',months:['жел. 2026','қаң. 2027','ақп. 2027'],found:'Шарттарыңа сай бөлмелер',demo:'Демо бөлмелер: мекенжай, баға және күндер қызметті көрсету үшін ойдан алынған.',ok:'Сай келеді',unk:'Сома расталмаған',no:'Сай емес',pm:'айына',from:'бастап',rent:'Жалдау үлесі',util:'Коммуналдық үлес',dep:'Депозит үлесі',fee:'Комиссия үлесі',cash:'Көшерде керек ақша',mtot:'Айына барлығы',nc:'көрсетілмеген',add:'Салыстыруға қосу',rem:'Салыстырудан алу',ask:'Алдын ала сұра',copy:'Сұрақтарды көшіру',copied:'Сұрақтар көшірілді',copyno:'Көшіру мүмкін болмады. Мәтінді қолмен белгіле.',cost:'Толық құны',chk:'Хабарландыру тексерілді',never:'әлі тексерілмеген',you:'Бос екенін өзің растадың',chkm:'Тексеру сол күні бөлменің бос болғанын ғана білдіреді. Ол иесіне, көршілерге не қауіпсіздікке кепілдік бермейді.',perm:'Иесі бірге тұруға рұқсат береді',yes:'иә',req:'Байланыс сұрау',sent:'Сұрау демода жазылды. Байланыс екі жақ келіссе ғана ашылады.',rep:'Шағымдану',repd:'Шағым демода жазылды. Оны модератор қарар еді.',ppl:'адам тұрады',cashl:'Көшуге бар ақша',nolim:'шектеусіз',rm:'көшуге ақша жетпейді',srt:'Сұрыптау',srts:['Айлық сома','Көшу сомасы','Жол'],wi:'Адам саны өзгерсе, айлық үлес',wn:'Иесі рұқсат берсе ғана.',fill:'Иесінің жауаптарын жаз',sv:'Жаңарту',del:'Өшіру',clr:'Осы құрылғыда сақталғанды өшіру',cld:'Өшірілді',ad:'Хабарландыру мәтінін қой',adb:'Сандарды табу',adn:'Мәтін ешқайда жіберілмейді. Әр санды тексер: мағынасы басқа болуы мүмкін.',ad0:'Баға табылмады. Сандарды өзің жаз.',ad1:'Табылды',adp:'Баға бір адамға берілген, сондықтан пәтер сомасы адам санына көбейтілді.',tod:'Бөлме бүгін бос',own:'Иесі келісті',fr:'Досқа көшіру',frd:'Салыстыру көшірілді',frt:'Birge-дегі салыстыруым',hidden:'Тізімге кірмегендер',ro:'бюджеттен қымбат',rc:'алыс',rd:'кейін босайды',zero:'Ештеңе сай келмеді. Бір шартты өзгерт немесе кірмегендерді қара.',cmp0:'Қатар салыстыру үшін екі не үш бөлме қос.',low:'ең төмен',unkn:'Әлі белгісіз',none:'жоқ',hh:'Тұрмыс',hd:'талқылау',hm:'сәйкес',hs:'салыстыру үшін тұрмыс сұрақтарына жауап бер',ck:'Өзің тапқан хабарландыруды тексер',ckp:'Krisha.kz, OLX не Telegram-дағы сандарды жаз. Хабарландыруда жоқ болса, бос қалдыр. Birge не жетпейтінін көрсетеді.',name:'Атауы',r1:'Бүкіл пәтер жалы (₸/ай)',r2:'Неше адам, сенімен бірге',r3:'Пәтердің коммуналдығы (₸/ай)',r4:'Пәтер депозиті (₸)',r5:'Комиссия, барлығы (₸)',r6:'Жол (минут)',go:'Менің үлесімді есепте',bad:'Жалдау ақысын және адам санын жаз.',mine:'Менің хабарландыруым',hhp:'Бірге тұру туралы міндетті емес төрт сұрақ. Балл жоқ: көшкенге дейін сөйлесетін тақырыптар ғана. Кез келгенін өткізіп жіберуге болады.',skip:'Өткізу',q:{pay:['Жалдау мен шоттар',['Белгілі күні төлеу','Ай сайын келісу']],clean:['Тазалық',['Апталық кесте','Әркім өзінен кейін жинайды']],sleep:['Тыныштық',['22:00-ден кейін','Түн ортасынан кейін','Ережесіз']],priv:['Жеке заттар',['Алдымен сұрау','Еркін бөлісу']]},qs:{util:'Қыста коммуналдық айына қанша және кім төлейді?',dep:'Депозит қанша және қашан қайтарылады?',fee:'Комиссия не басқа төлем бар ма?',chk:'Бөлме бүгін әлі бос па?',perm:'Иесі тағы бір тұрғынға келісе ме, шартта жазылған ба?',com:'Ең жақын аялдама қайсы, 8:00-ге SDU-ға қанша уақыт?',always:'Төлегенге дейін бөлмені көріп, тұрғындармен танысуға бола ма?'}}};
+const A=(en,ru,kk)=>({en,ru,kk});
+const rooms=[
+{id:'A',name:A('Room A, Kaskelen centre','Комната A, центр Каскелена','A бөлмесі, Қаскелең орталығы'),rent:180000,util:27000,n:3,dep:90000,fee:0,com:15,m:1,chk:'28.11.2026',perm:1,h:{pay:0,clean:0,sleep:0,priv:0}},
+{id:'B',name:A('Room B, near the SDU campus','Комната B, рядом с кампусом SDU','B бөлмесі, SDU маңы'),rent:200000,util:null,n:3,dep:200000,fee:0,com:8,m:0,chk:'25.11.2026',perm:1,h:{pay:0,clean:1,sleep:1,priv:0}},
+{id:'C',name:A('Room C, Kaskelen north','Комната C, север Каскелена','C бөлмесі, Қаскелең солтүстігі'),rent:120000,util:24000,n:3,dep:60000,fee:30000,com:30,m:1,chk:null,perm:null,h:{pay:1,clean:1,sleep:2,priv:1}},
+{id:'D',name:A('Room D, western Almaty','Комната D, запад Алматы','D бөлмесі, Алматы батысы'),rent:240000,util:30000,n:3,dep:240000,fee:0,com:50,m:0,chk:'27.11.2026',perm:1,h:{pay:0,clean:0,sleep:1,priv:0}},
+{id:'E',name:A('Room E, Kaskelen east','Комната E, восток Каскелена','E бөлмесі, Қаскелең шығысы'),rent:200000,util:40000,n:4,dep:100000,fee:60000,com:25,m:1,chk:'20.11.2026',perm:1,h:{pay:0,clean:0,sleep:2,priv:0}},
+{id:'F',name:A('Room F, Almaty centre','Комната F, центр Алматы','F бөлмесі, Алматы орталығы'),rent:210000,util:30000,n:4,dep:120000,fee:0,com:75,m:0,chk:'26.11.2026',perm:1,h:{pay:0,clean:1,sleep:1,priv:1}},
+{id:'G',name:A('Room G, towards Almaty','Комната G, в сторону Алматы','G бөлмесі, Алматы бағыты'),rent:130000,util:26000,n:2,dep:null,fee:0,com:35,m:2,chk:'24.11.2026',perm:1,h:{pay:1,clean:0,sleep:0,priv:0}}];
+const S={lang:'ru',tab:0,bud:120000,com:90,m:2,cash:400000,sort:0,cmp:[],hh:{},mine:[],open:{}};
+const STATE='birge-state',fresh=()=>({bud:120000,com:90,m:2,cash:400000,sort:0,cmp:[],hh:{},mine:[],open:{}}),isTest=()=>/^#(test|rehearsal)$/.test(location.hash);
+const save=()=>{if(isTest()||TS)return;try{const{lang,bud,com,m,cash,sort,cmp,hh,mine}=S;localStorage.setItem(STATE,JSON.stringify({lang,bud,com,m,cash,sort,cmp,hh,mine}))}catch(_){}};
+const restore=()=>{if(isTest())return;try{const o=JSON.parse(localStorage.getItem(STATE));if(o&&Array.isArray(o.mine)&&Array.isArray(o.cmp)&&T[o.lang])for(const k of ['lang','bud','com','m','cash','sort','cmp','hh','mine'])if(o[k]!=null)S[k]=o[k]}catch(_){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=x=>Math.round(x).toLocaleString('ru-RU').replace(/ /g,' ')+' ₸';
+const t=()=>T[S.lang];
+const nm=r=>esc(typeof r.name==='string'?r.name:r.name[S.lang]);
+const all=()=>rooms.concat(S.mine);
+const calc=r=>{const rent=r.rent/r.n,u=r.util==null?null:r.util/r.n,d=r.dep==null?null:r.dep/r.n,f=r.fee==null?null:r.fee/r.n;const known=rent+(u||0);return{rent,u,d,f,known,cash:known+(d||0)+(f||0),cashOk:u!=null&&d!=null&&f!=null}};
+const why=r=>{const c=calc(r),w=[];if(c.known>S.bud)w.push('ro');if(r.com!=null&&r.com>S.com)w.push('rc');if(r.m>S.m)w.push('rd');if(S.cash<400000&&c.cash>S.cash)w.push('rm');return w};
+const status=r=>why(r).length?'no':(r.util==null||r.com==null||(S.cash<400000&&!calc(r).cashOk))?'unk':'ok';
+const miss=r=>['util','dep','fee','chk','perm','com'].filter(k=>r[k]==null);
+const tcLog=[];
+const SRV=location.protocol==='http:',SID=Math.random().toString(36).slice(2,10);
+const send=e=>{if(SRV&&!TS&&!/test|rehearsal/.test(location.hash))fetch('/event',{method:'POST',body:JSON.stringify({sid:SID,e})}).catch(()=>{})};
+const log=(e,d)=>{if(['check_listing','cmp','req','share'].includes(e))send(e);tcLog.push({t:new Date().toISOString(),task:TS&&TS.task!=null?TASKS[TS.task]?.id:null,e,d})};
+const say=m=>{$('say').textContent=m;$('say').hidden=false;clearTimeout(say.x);say.x=setTimeout(()=>$('say').hidden=true,3200)};
+const val=(x)=>x==null?`<dd class="miss">${t().nc}</dd>`:`<dd>${fmt(x)}</dd>`;
+function strip(r){const c=calc(r),max=Math.max(S.bud,c.known)*1.25,p=x=>(x/max*100).toFixed(1)+'%';
+return `<div class="strip" aria-hidden="true"><i class="r" style="width:${p(c.rent)}"></i>${c.u==null?`<i class="q" style="width:12%"></i>`:`<i class="u" style="width:${p(c.u)}"></i>`}<b style="left:${p(S.bud)}"></b><em style="left:clamp(40px,${p(S.bud)},calc(100% - 40px))">${fmt(S.bud)}</em></div>`}
+function questions(r){return miss(r).map(k=>t().qs[k]).concat(t().qs.always)}
+function hhLine(r){if(!r.h)return '';const d=[],keys=Object.keys(S.hh).filter(k=>S.hh[k]!=null);if(!keys.length)return t().hs;keys.forEach(k=>{if(S.hh[k]!==r.h[k])d.push(t().q[k][0].toLowerCase())});return d.length?t().hd+': '+d.join(', '):t().hm}
+function fillIn(r){const x=t(),m=miss(r);if(!m.length)return '';const lab={util:x.r3,dep:x.r4,fee:x.r5,com:x.r6};return `<form class="paper" data-fill="${r.id}" novalidate style="margin:10px 0"><h3>${x.fill}</h3><div class="two">${m.filter(k=>lab[k]).map(k=>`<div class="f"><label for="z${r.id}${k}">${lab[k]}</label><input id="z${r.id}${k}" name="${k}" type="number" min="0" inputmode="numeric"></div>`).join('')}</div>${m.includes('chk')?`<p><label><input type="checkbox" name="chk"> ${x.tod}</label></p>`:''}${m.includes('perm')?`<p><label><input type="checkbox" name="perm"> ${x.own}</label></p>`:''}<button class="b p">${x.sv}</button></form>`}
+function card(r){const c=calc(r),s=status(r),x=t(),o=S.open[r.id];
+return `<article class="paper room" data-id="${r.id}"><div class="head"><div><h3>${nm(r)}</h3><span class="soft">${r.com==null?x.nc:r.com+' '+x.min} · ${r.n} ${x.ppl}</span></div><div><div class="total">${r.util==null?x.from+' ':''}${fmt(c.known)}</div><span class="soft">${x.pm}</span></div></div>
+${strip(r)}<span class="st ${s}">${s==='unk'&&r.util!=null?(r.com==null?x.com:x.cash)+': '+x.nc:x[s]}</span>
+<details data-d="${r.id}" ${o?'open':''}><summary>${x.cost}</summary><dl><dt>${x.rent}</dt>${val(c.rent)}<dt>${x.util}</dt>${val(c.u)}<dt class="sum">${x.mtot}</dt><dd class="${c.u==null?'miss':''} sum">${c.u==null?x.from+' ':''}${fmt(c.known)}</dd><dt>${x.dep}</dt>${val(c.d)}<dt>${x.fee}</dt>${val(c.f)}<dt class="sum">${x.cash}</dt><dd class="${c.cashOk?'':'miss'} sum">${c.cashOk?'':x.from+' '}${fmt(c.cash)}</dd></dl>
+<p>${x.wi}: ${[r.n-1,r.n,r.n+1].filter(k=>k>0).map(k=>`${k}: <b style="white-space:nowrap">${c.u==null?x.from+' ':''}${fmt((r.rent+(r.util||0))/k)}</b>`).join(', ')}. <span class="note">${x.wn}</span></p>${r.own?fillIn(r):''}<p>${r.own&&r.chk?x.you:x.chk}: <b>${r.chk||x.never}</b>. ${x.perm}: <b>${r.perm?x.yes:x.nc}</b>.</p>${r.own?'':`<p class="note">${x.chkm}</p>`}
+${r.h?`<p>${x.hh}: <b>${hhLine(r)}</b></p>`:''}<h3>${x.ask}</h3><ul>${questions(r).map(q=>`<li>${q}</li>`).join('')}</ul>
+<div class="acts"><button class="b" data-a="copy">${x.copy}</button>${r.own?'':`<button class="b" data-a="req">${x.req}</button><button class="b" data-a="rep">${x.rep}</button>`}${r.own?`<button class="b" data-a="del">${x.del}</button>`:''}</div></details>
+<div class="acts"><button class="b p" data-a="cmp" aria-pressed="${S.cmp.includes(r.id)}">${S.cmp.includes(r.id)?x.rem:x.add}</button></div></article>`}
+function list(){const x=t(),key=q=>S.sort===1?calc(q).cash:S.sort===2?(q.com==null?999:q.com):calc(q).known,a=all(),ok=a.filter(r=>status(r)!=='no').sort((p,q)=>(status(p)>status(q)?1:status(p)<status(q)?-1:key(p)-key(q))),no=a.filter(r=>status(r)==='no');
+$('list').innerHTML=`<h2>${x.found}: ${ok.length}</h2><p class="note">${x.demo}</p><div class="f" style="max-width:260px"><label for="so">${x.srt}</label><select id="so">${x.srts.map((o,i)=>`<option value="${i}" ${S.sort===i?'selected':''}>${o}</option>`).join('')}</select></div><div class="rooms">${ok.map(card).join('')||`<p class="paper">${x.zero}</p>`}</div>${no.length?`<details class="hid"><summary>${x.hidden}: ${no.length}</summary>${no.map(r=>`<p><b>${nm(r)}</b>, ${r.util==null?x.from+' ':''}${fmt(calc(r).known)}: ${why(r).map(w=>x[w]).join(', ')}</p>`).join('')}</details>`:''}`;$('so').onchange=e=>{S.sort=+e.target.value;save();list();$('so').focus()}}
+function find(){const x=t();$('view').innerHTML=`<div class="cols"><form class="limits" onsubmit="return false"><h2>${x.lim}</h2><div class="f"><output id="ob"></output><label for="ib">${x.bud}</label><input type="range" id="ib" min="30000" max="150000" step="5000" value="${S.bud}"></div><div class="f"><output id="oc"></output><label for="ic">${x.com}</label><input type="range" id="ic" min="5" max="90" step="5" value="${S.com}"></div><div class="f"><output id="oa"></output><label for="ia">${x.cashl}</label><input type="range" id="ia" min="50000" max="400000" step="10000" value="${S.cash}"></div><div class="f"><label for="im">${x.mon}</label><select id="im">${x.months.map((m,i)=>`<option value="${i}" ${S.m===i?'selected':''}>${m}</option>`).join('')}</select></div></form><div id="list"></div></div>`;
+const up=()=>{$('ob').textContent=fmt(S.bud);$('oc').textContent=S.com+' '+x.min;$('oa').textContent=S.cash>=400000?x.nolim:fmt(S.cash);save();list()};
+$('ib').oninput=e=>{S.bud=+e.target.value;up()};$('ia').oninput=e=>{S.cash=+e.target.value;up()};$('ic').oninput=e=>{S.com=+e.target.value;up()};$('im').onchange=e=>{S.m=+e.target.value;log('filter',{m:S.m});up()};
+$('ib').onchange=$('ic').onchange=$('ia').onchange=()=>log('filter',{bud:S.bud,com:S.com,cash:S.cash});up()}
+function compare(){const x=t(),a=S.cmp.map(i=>all().find(r=>r.id===i)).filter(Boolean);
+if(!a.length){$('view').innerHTML=`<h2>${x.n[1]}</h2><p class="paper">${x.cmp0}</p>`;return}
+const ms=a.map(calc),best=(arr,flags)=>{const v=arr.filter((_,i)=>flags[i]);return v.length>1?Math.min(...v):null};
+const bm=best(ms.map(c=>c.known),ms.map(c=>c.u!=null)),bc=best(ms.map(c=>c.cash),ms.map(c=>c.cashOk)),bt=best(a.map(r=>r.com),a.map(r=>r.com!=null));
+const row=(h,f)=>`<tr><th scope="row">${h}</th>${a.map((r,i)=>f(r,ms[i])).join('')}</tr>`;
+const L=(hit)=>hit?' ('+x.low+')':'';
+$('view').innerHTML=`<h2>${x.n[1]}</h2><div class="sc"><table><thead><tr><td></td>${a.map(r=>`<th scope="col">${nm(r)}</th>`).join('')}</tr></thead><tbody>
+${row(x.mtot,(r,c)=>`<td class="${c.u==null?'miss':c.known===bm?'best':''}">${c.u==null?x.from+' ':''}${fmt(c.known)}${L(c.u!=null&&c.known===bm)}</td>`)}
+${row(x.cash,(r,c)=>`<td class="${!c.cashOk?'miss':c.cash===bc?'best':''}">${c.cashOk?'':x.from+' '}${fmt(c.cash)}${L(c.cashOk&&c.cash===bc)}</td>`)}
+${row(x.com,r=>`<td class="${r.com==null?'miss':r.com===bt?'best':''}">${r.com==null?x.nc:r.com+' '+x.min}${L(r.com!=null&&r.com===bt)}</td>`)}
+${row(x.chk,r=>`<td class="${r.chk?'':'miss'}">${r.chk||x.never}</td>`)}
+${row(x.hh,r=>`<td>${hhLine(r)||x.nc}</td>`)}
+${row(x.unkn,r=>{const k={util:x.util,dep:x.dep,fee:x.fee,chk:x.chk,perm:x.perm,com:x.com};const m=miss(r);return `<td class="${m.length?'miss':''}">${m.map(i=>k[i]).join(', ')||x.none}</td>`})}
+</tbody></table></div><div class="acts"><button class="b p" data-f>${x.fr}</button>${a.map(r=>`<span data-id="${r.id}"><button class="b" data-a="cmp">${x.rem}: ${nm(r)}</button></span>`).join('')}</div>`}
+function parseAd(raw){let s=String(raw).toLowerCase().replace(/[\u00a0\u202f]/g,' ').replace(/(\+7|8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}/g,' ');
+const N='(\\d{1,3}(?:[ .,]\\d{3})+(?!\\d)|\\d{4,7}|\\d{2,3}(?= ?(?:тыс|тг\\.? ?тыс|мың|к(?![а-я])|k(?![a-z])|т\\.? ?т)))';
+const num=q=>{const d=+q.replace(/\D/g,'');return d<1000?d*1000:d};const o={rent:null,n:null,util:null,dep:null,fee:null,com:null,per:false};
+const take=(k,word)=>{const m=new RegExp('(?:'+word+')[^\\d.;\\n,]{0,25}'+N).exec(s);if(m){o[k]=num(m[1]);s=s.slice(0,m.index)+' ; '+s.slice(m.index+m[0].length)}};
+const cut=(k,re)=>{const m=re.exec(s);if(m&&o[k]==null){o[k]=0;s=s.slice(0,m.index)+' ; '+s.slice(m.index+m[0].length)}};
+cut('dep',/без\s+(?:депозит|залог)[а-я]*|no deposit|депозитсіз/);cut('fee',/без\s+(?:комисси|посредник)[а-я]*|no (?:agent )?fees?|комиссиясыз|делдалсыз/);
+cut('util',/(?:коммунал[а-яіңғқұүәөһ]*|ком\.? ?услуги)[^.,;\d]{0,15}(?:включен|входит|входят|ішінде)[а-я]*|включая коммунал[а-я]*|utilities (?:are )?included/);
+take('dep','депозит|залог|deposit|кепіл');take('fee','комисси|услуги агент|agent fee|commission');take('util','коммунал|ком\\.? ?услуг|utilit|квартплат');
+const w={'двоих':2,'троих':3,'четверых':4,'двое':2,'трое':3,'четверо':4},mw=/(двоих|троих|четверых|двое|трое|четверо)/.exec(s),mn=/(\d)\s*(?:-?х)?\s*(?:человек|чел(?![а-я])|people|persons|жильц|адам|девуш|парн)/.exec(s);o.n=mw?w[mw[1]]:mn?+mn[1]:null;
+const mc=/(\d{1,2})\s*(?:мин|min)/.exec(s);if(mc)o.com=+mc[1];
+const all=[...s.matchAll(new RegExp(N,'g'))].map(m=>({v:num(m[1]),end:s.slice(m.index+m[0].length,m.index+m[0].length+45)})).filter(q=>q.v>=15000&&q.v<=2000000);
+const pick=all.find(q=>/^\s*(?:₸|тг|тенге|теңге|kzt|тыс|мың)/.test(q.end))||all[0];if(pick){o.rent=pick.v;if(/(?:за|с|на|от)\s+(?:одного\s+)?(?:человека|чел(?![а-я])|каждого)|per person|\/\s*чел|адамға|адам басына/.test(pick.end.split(/[,.;\n]/)[0])){o.per=true;o.n=o.n||1;o.rent=pick.v*o.n}}
+return o}
+function check(){const x=t(),f=(id,l,ty,ph)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="${ty}" ${ty==='number'?'min="0" inputmode="numeric"':'maxlength="60"'} placeholder="${ph}"></div>`;
+$('view').innerHTML=`<div class="cols" style="grid-template-columns:minmax(0,1fr)"><form id="cf" class="paper" novalidate><h2>${x.ck}</h2><p>${x.ckp}</p><div class="f"><label for="at">${x.ad}</label><textarea id="at" rows="3" maxlength="3000"></textarea><div class="acts"><button type="button" class="b" id="ab">${x.adb}</button></div><p class="note" id="am" role="status">${x.adn}</p></div>${f('k0',x.name,'text',x.mine)}<div class="two">${f('k1',x.r1,'number','240000')}${f('k2',x.r2,'number','3')}${f('k3',x.r3,'number',x.nc)}${f('k4',x.r4,'number',x.nc)}${f('k5',x.r5,'number',x.nc)}${f('k6',x.r6,'number',x.nc)}</div><p id="ce" role="alert" style="color:var(--bad);font-weight:600" hidden></p><button class="b p">${x.go}</button></form><div class="rooms">${S.mine.slice().reverse().map(card).join('')}</div></div>`;
+$('ab').onclick=()=>{const p=parseAd($('at').value),lab=[null,x.r1,x.r2,x.r3,x.r4,x.r5,x.r6],v=[null,p.rent,p.n,p.util,p.dep,p.fee,p.com],got=[];for(let i=1;i<7;i++){$('k'+i).value=v[i]==null?'':v[i];if(v[i]!=null)got.push(lab[i]+': '+v[i])}log('parse',got.length);$('am').textContent=(p.rent==null?x.ad0+' ':'')+(got.length?x.ad1+'. '+got.join('; ')+'. ':'')+(p.per?x.adp+' ':'')+x.adn};
+$('cf').onsubmit=e=>{e.preventDefault();const g=i=>$('k'+i).value.trim()===''?null:+$('k'+i).value,rent=g(1),n=g(2);
+if(!(rent>0)||!(n>=1)||!Number.isInteger(n)||[3,4,5,6].some(i=>g(i)!=null&&!(g(i)>=0))){$('ce').textContent=x.bad;$('ce').hidden=false;$(rent>0?'k2':'k1').focus();return}
+const r={id:'M'+(1+Math.max(0,...S.mine.map(q=>+q.id.slice(1)))),own:1,name:$('k0').value.trim()||x.mine+' '+(S.mine.length+1),rent,n,util:g(3),dep:g(4),fee:g(5),com:g(6),m:0,chk:null,perm:null,h:null};
+S.mine.push(r);save();S.open[r.id]=1;log('check_listing',{rent,n,util:r.util,dep:r.dep,fee:r.fee,com:r.com});check()}}
+function house(){const x=t();$('view').innerHTML=`<div class="paper"><h2>${x.n[3]}</h2><p>${x.hhp}</p>${Object.keys(x.q).map(k=>`<fieldset><legend>${x.q[k][0]}</legend><div class="opt">${x.q[k][1].map((o,i)=>`<label><input type="radio" name="${k}" value="${i}" ${S.hh[k]===i?'checked':''}>${o}</label>`).join('')}<label><input type="radio" name="${k}" value="" ${S.hh[k]==null?'checked':''}>${x.skip}</label></div></fieldset>`).join('')}<div class="acts"><button class="b p" id="hgo">${x.n[0]}</button><button class="b" id="clr">${x.clr}</button></div></div>`;
+$('view').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.hh[i.name]=i.value===''?null:+i.value;log('household',{k:i.name,v:i.value})});$('hgo').onclick=()=>go(0);$('clr').onclick=()=>{Object.assign(S,fresh());try{localStorage.removeItem(STATE)}catch(_){}render();say(t().cld)}}
+function go(i){S.tab=i;log('tab',i);render()}
+function render(){const x=t();document.documentElement.lang=S.lang;$('tag').textContent=x.tag;
+$('langs').innerHTML=['kk','ru','en'].map(l=>`<button data-l="${l}" aria-pressed="${S.lang===l}">${{kk:'Қаз',ru:'Рус',en:'Eng'}[l]}</button>`).join('');
+$('nav').innerHTML=x.n.map((n,i)=>`<button data-t="${i}" ${S.tab===i?'aria-current="page"':''}>${n}${i===1&&S.cmp.length?' ('+S.cmp.length+')':''}</button>`).join('');
+[find,compare,check,house][S.tab]();save()}
+$('langs').onclick=e=>{const l=e.target.dataset.l;if(l){S.lang=l;log('lang',l);render();if(TS)test()}};
+$('nav').onclick=e=>{const i=e.target.closest('[data-t]');if(i)go(+i.dataset.t)};
+$('view').addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){S.open[d]=e.target.open?1:0;if(e.target.open)log('open',d)}},true);
+const shareText=()=>{const x=t(),a=S.cmp.map(i=>all().find(q=>q.id===i)).filter(Boolean);const own=a.filter(q=>!q.own).map(q=>q.id);return [x.frt].concat(a.map(q=>{const c=calc(q),m=miss(q);return (typeof q.name==='string'?q.name:q.name[S.lang])+': '+(c.u==null?x.from+' ':'')+fmt(c.known)+' '+x.pm+'; '+x.cash+' '+(c.cashOk?'':x.from+' ')+fmt(c.cash)+'; '+x.unkn+': '+(m.map(k=>({util:x.util,dep:x.dep,fee:x.fee,chk:x.chk,perm:x.perm,com:x.com})[k]).join(', ')||x.none)})).concat(own.length&&/^http/.test(location.protocol)?[location.href.split(/[?#]/)[0]+'#c-'+own.join('-')]:[]).join('\n')};
+$('view').addEventListener('submit',e=>{const id=e.target.dataset&&e.target.dataset.fill;if(!id)return;e.preventDefault();const q=S.mine.find(v=>v.id===id);
+new FormData(e.target).forEach((v,k)=>{if(k==='perm')q.perm=1;else if(k==='chk')q.chk=new Date().toLocaleDateString('ru-RU');else if(v.trim()!==''&&+v>=0)q[k]=+v});log('fill',id);render()});
+$('view').onclick=async e=>{if(e.target.closest('[data-f]')){log('share',S.cmp.join());try{await navigator.clipboard.writeText(shareText());say(t().frd)}catch(_){const n=document.createElement('textarea');n.rows=6;n.readOnly=true;n.value=shareText();e.target.closest('.acts').after(n);n.select();say(t().copyno)}return}const b=e.target.closest('[data-a]');if(!b)return;const r=all().find(q=>q.id===b.closest('[data-id]').dataset.id),x=t(),a=b.dataset.a;log(a,r.id);
+if(a==='del'){S.mine=S.mine.filter(q=>q!==r);S.cmp=S.cmp.filter(i=>i!==r.id);render()}
+if(a==='cmp'){const k=S.cmp.indexOf(r.id);if(k>=0)S.cmp.splice(k,1);else{if(S.cmp.length>=3)S.cmp.shift();S.cmp.push(r.id)}render();const n=document.querySelector('[data-id="'+r.id+'"] [data-a=cmp]');if(n)n.focus({preventScroll:true})}
+if(a==='copy'){try{await navigator.clipboard.writeText(questions(r).join('\n'));say(x.copied)}catch(_){say(x.copyno)}}
+if(a==='req'){b.disabled=true;say(x.sent)}if(a==='rep'){b.disabled=true;say(x.repd)}};
+/* ---- test session: open the page with #test ---- */
+const X={ru:{h:'Тест-сессия',code:'Код участника (P1, P2…), без имени',con:'Согласен(на): мои ответы анонимно сохранит команда Birge для учебного проекта. Имя и контакты не нужны. Можно выйти в любой момент.',el:{student:'Ты сейчас студент?',searched:'Искал(а) жильё в Алматы или Каскелене за 12 месяцев?',will:'Будешь искать в ближайшие 12 месяцев?',team:'Ты участник команды Birge или помогал(а) его делать?'},yn:['Да','Нет'],uni:'Университет',liv:'Где живёшь сейчас (общежитие, аренда, семья)',met:'Чем обычно ищешь жильё?',st:'Начать',begin:'Начать задание',ans:'Твой ответ',done:'Готово',fail:'Не получилось',seq:'Насколько легко? 1 очень трудно, 7 очень легко',next:'Дальше',f1:'Что было полезнее всего?',f2:'Что мешало или было непонятно?',f3:'Что бы ты изменил(а)?',f4:'Что, по-твоему, значит «Объявление проверено»?',f5:'Чем это лучше или хуже твоего обычного способа?',fin:'Завершить',out:'Запись сессии. Скопируй и сохрани как файл P?.json',cp:'Скопировать',dl:'Скачать',need:'Ответь на вопросы и отметь согласие.',pick:'Выбери оценку от 1 до 7.',ok:'Спасибо! Ответы сохранены.',nw:'Новый участник'},
+en:{h:'Test session',code:'Participant code (P1, P2…), no name',con:'I agree that the Birge team keeps my answers anonymously for a university project. No name or contacts needed. I can stop at any time.',el:{student:'Are you a student now?',searched:'Did you search for housing in Almaty or Kaskelen in the last 12 months?',will:'Will you search in the next 12 months?',team:'Are you on the Birge team, or did you help to make it?'},yn:['Yes','No'],uni:'University',liv:'Where you live now (dormitory, rental, family)',met:'How do you usually look for housing?',st:'Start',begin:'Start task',ans:'Your answer',done:'Done',fail:'Could not do it',seq:'How easy? 1 very hard, 7 very easy',next:'Next',f1:'What was most useful?',f2:'What got in the way or was unclear?',f3:'What would you change?',f4:'What do you think “Listing checked” means?',f5:'Better or worse than your usual method, and why?',fin:'Finish',out:'Session record. Copy it and save as P?.json',cp:'Copy',dl:'Download',need:'Answer the questions and tick consent.',pick:'Pick a rating from 1 to 7.',ok:'Thank you! Your answers are saved.',nw:'New participant'},
+kk:{h:'Тест сессиясы',code:'Қатысушы коды (P1, P2…), аты-жөнсіз',con:'Келісемін: Birge командасы жауаптарымды оқу жобасы үшін анонимді сақтайды. Аты-жөн мен байланыс керек емес. Кез келген уақытта тоқтай аламын.',el:{student:'Қазір студентсің бе?',searched:'Соңғы 12 айда Алматы не Қаскелеңнен баспана іздедің бе?',will:'Алдағы 12 айда іздейсің бе?',team:'Birge командасындасың ба не оны жасауға көмектестің бе?'},yn:['Иә','Жоқ'],uni:'Университет',liv:'Қазір қайда тұрасың (жатақхана, жалдау, отбасы)',met:'Баспананы әдетте қалай іздейсің?',st:'Бастау',begin:'Тапсырманы бастау',ans:'Жауабың',done:'Дайын',fail:'Болмады',seq:'Қаншалықты оңай? 1 өте қиын, 7 өте оңай',next:'Келесі',f1:'Не ең пайдалы болды?',f2:'Не кедергі болды не түсініксіз болды?',f3:'Нені өзгертер едің?',f4:'«Хабарландыру тексерілді» деген не деп ойлайсың?',f5:'Әдеттегі тәсіліңнен несі жақсы не нашар?',fin:'Аяқтау',out:'Сессия жазбасы. Көшіріп, P?.json деп сақта',cp:'Көшіру',dl:'Жүктеу',need:'Сұрақтарға жауап беріп, келісімді белгіле.',pick:'1-ден 7-ге дейін баға таңда.',ok:'Рақмет! Жауаптарың сақталды.',nw:'Жаңа қатысушы'}};
+const TASKS=[
+{id:'T0',kk:'Әдеттегі тәсілмен (Krisha, Telegram, OLX): адамға 75 000 ₸-ге дейін, SDU-ға 40 минутқа дейін нұсқа тап. Айлық толық соманы және көшерде керек ақшаны айт. Шегі 5 минут.',ru:'Обычный способ (Krisha, Telegram, OLX): найди вариант до 75 000 ₸ на человека и до 40 минут до SDU. Назови полную сумму в месяц и при заезде. Лимит 5 минут.',en:'Usual method (Krisha, Telegram, OLX): find an option under 75,000 ₸ per person and within 40 minutes of SDU. State the full monthly cost and the cash to move in. 5-minute limit.'},
+{id:'T1',kk:'Birge-де: бюджет 75 000 ₸, жол 40 минутқа дейін, қаңтарда көшу. Қай бөлмелер толық сай, яғни сомасы расталған? Әріптерін жаз.',ru:'В Birge: бюджет 75 000 ₸, дорога до 40 минут, заезд с января. Какие комнаты подходят полностью, то есть сумма подтверждена? Назови буквы.',en:'In Birge: budget 75,000 ₸, commute up to 40 minutes, move in from January. Which rooms fit with a confirmed total? Name the letters.'},
+{id:'T2',kk:'E бөлмесіне көшерде қанша ақша керек?',ru:'Сколько денег нужно при заезде в комнату E?',en:'How much cash is needed to move into room E?'},
+{id:'T3',kk:'Қай бөлменің айлық сомасы расталмаған және иесінен не сұрау керек?',ru:'У какой комнаты месячная сумма не подтверждена и о чём надо спросить хозяина?',en:'Which room has an unconfirmed monthly total, and what should you ask the owner?'},
+{id:'T4',kk:'Хабарландыруды тексер: пәтер 240 000 ₸, үш адам, депозит 240 000 ₸, коммуналдық пен комиссия туралы ештеңе жоқ. Сенің үлесің қанша және не жетіспейді?',ru:'Проверь объявление: квартира 240 000 ₸, трое жильцов, депозит 240 000 ₸, про коммуналку и комиссию ничего. Какова твоя доля и чего не хватает?',en:'Check this ad: flat 240,000 ₸, three people, deposit 240,000 ₸, nothing about utilities or fees. What is your share, and what is missing?'},
+{id:'T5',kk:'Қаласаң, тұрмыс сұрақтарына жауап бер. A бөлмесінің тұрғындарымен не туралы сөйлескен жөн?',ru:'Ответь на вопросы о быте, если хочешь. О чём стоит поговорить с жильцами комнаты A?',en:'Answer the household questions if you want to. What should you discuss with the people in room A?'}];
+let TS=null;
+const xx=()=>X[S.lang];
+const KEY='birge-session';const keep=()=>{try{TS&&TS.phase!=='out'?localStorage.setItem(KEY,JSON.stringify({TS,tcLog})):localStorage.removeItem(KEY)}catch(_){}};
+function test(){const x=xx(),b=$('test');b.hidden=false;keep();const tk=TS.task!=null&&TASKS[TS.task],q=tk&&tk[S.lang];
+if(TS.phase==='intro')b.innerHTML=`<div class="wrap"><h3>${x.h}${TS.dry?' (P99)':''}</h3>${SRV||TS.dry?'':`<label for="pc">${x.code}</label><input id="pc" type="text" maxlength="4">`}${Object.keys(x.el).map(k=>`<fieldset><legend>${x.el[k]}</legend><div class="opt">${x.yn.map((o,i)=>`<label><input type="radio" name="e_${k}" value="${i?'no':'yes'}">${o}</label>`).join('')}</div></fieldset>`).join('')}${['uni','liv','met'].map(k=>`<div class="f"><label for="${k}">${x[k]}</label><input id="${k}" type="text" maxlength="80"></div>`).join('')}<p style="margin:10px 0"><label><input type="checkbox" id="pk"> ${x.con}</label></p><button class="b p" id="go">${x.st}</button></div>`;
+if(TS.phase==='read')b.innerHTML=`<div class="wrap"><p><b>${tk.id}.</b> ${q}</p><button class="b p" id="go">${x.begin}</button></div>`;
+if(TS.phase==='run')b.innerHTML=`<div class="wrap"><p><b>${tk.id}.</b> ${q}</p><label for="an">${x.ans}</label><input id="an" type="text"><div class="acts"><button class="b p" id="go">${x.done}</button><button class="b" id="no">${x.fail}</button></div></div>`;
+if(TS.phase==='seq')b.innerHTML=`<div class="wrap"><fieldset><legend>${tk.id}. ${x.seq}</legend><div class="opt">${[1,2,3,4,5,6,7].map(i=>`<label><input type="radio" name="sq" value="${i}">${i}</label>`).join('')}</div></fieldset><button class="b p" id="go">${x.next}</button></div>`;
+if(TS.phase==='final')b.innerHTML=`<div class="wrap">${['f1','f2','f3','f4','f5'].map(k=>`<div class="f"><label for="${k}">${x[k]}</label><textarea id="${k}" rows="2"></textarea></div>`).join('')}<button class="b p" id="go">${x.fin}</button></div>`;
+if(TS.phase==='out')b.innerHTML=TS.saved?`<div class="wrap"><h3>${x.ok}</h3><button class="b p" id="nw">${x.nw}</button></div>`:`<div class="wrap"><label for="ot">${x.out}</label><textarea id="ot" rows="6" readonly></textarea><div class="acts"><button class="b p" id="cp">${x.cp}</button><button class="b" id="dl">${x.dl}</button></div></div>`;
+const gb=$('go');
+if(gb)gb.onclick=()=>{
+if(TS.phase==='intro'){const c=TS.dry?'P99':SRV?'AUTO':$('pc').value.trim().toUpperCase(),el={};Object.keys(x.el).forEach(k=>{const v=b.querySelector('[name=e_'+k+']:checked');if(v)el[k]=v.value});if(!/^(P\d{1,2}|AUTO)$/.test(c)||Object.keys(el).length<4||!$('pk').checked){say(x.need);return}TS.rec={code:c,sid:Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''),consent:true,eligibility:el,profile:{university:$('uni').value.trim(),living:$('liv').value.trim(),usual_method:$('met').value.trim()},lang:S.lang,started:new Date().toISOString(),app:'birge-mvp-3',tasks:[]};TS.task=0;TS.phase='read'}
+else if(TS.phase==='read'){TS.t0=Date.now();TS.phase='run'}
+else if(TS.phase==='run'){stop(true);return}
+else if(TS.phase==='seq'){const v=b.querySelector('[name=sq]:checked');if(!v){say(x.pick);return}TS.rec.tasks.at(-1).ease=+v.value;if(TS.task<TASKS.length-1){TS.task++;TS.phase='read'}else TS.phase='final'}
+else if(TS.phase==='final'){TS.rec.final={};['f1','f2','f3','f4','f5'].forEach(k=>TS.rec.final[k]=$(k).value.trim());TS.rec.ended=new Date().toISOString();TS.rec.events=tcLog;TS.phase='out';if(SRV){gb.disabled=true;const up=n=>fetch('/session',{method:'POST',body:JSON.stringify(TS.rec)}).then(q=>{TS.saved=q.ok;test()}).catch(()=>n?setTimeout(()=>up(n-1),1500):test());up(4);return}}
+test()};
+if($('no'))$('no').onclick=()=>stop(false);
+if($('nw'))$('nw').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
+if($('ot')){const s=JSON.stringify(TS.rec,null,1);$('ot').value=s;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(s);say('OK')}catch(_){$('ot').select()}};$('dl').hidden=location.protocol!=='file:';$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=TS.rec.code+'.json';a.click()}}}
+function stop(ok){TS.rec.tasks.push({id:TASKS[TS.task].id,said_done:ok,seconds:Math.round((Date.now()-TS.t0)/100)/10,answer:$('an').value.trim(),reloaded:!!TS.re});TS.re=0;TS.phase='seq';test()}
+function boot(){const h=location.hash,m=/^#c((?:-[A-G]){1,3})$/.exec(h);if(m&&!TS){S.cmp=m[1].slice(1).split('-');S.tab=1;render();return}
+if((h==='#test'||h==='#rehearsal')&&!TS){const keepLang=S.lang;Object.assign(S,fresh());S.lang=keepLang;S.tab=0;render();let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+if(o&&o.TS&&!!o.TS.dry===(h==='#rehearsal')){TS=o.TS;tcLog.push(...o.tcLog);if(TS.phase==='run'){TS.phase='read';tcLog.push({t:new Date().toISOString(),task:TASKS[TS.task].id,e:'reloaded',d:null});TS.re=1}if(TS.rec)S.lang=TS.rec.lang;render()}else TS={phase:'intro',task:null,dry:h==='#rehearsal'};test()}}
+addEventListener('hashchange',boot);
+restore();
+if(/[?&]lang=(en|ru|kk)/.test(location.search))S.lang=RegExp.$1;
+render();boot();send('visit');
+}
+</script>
+</body></html>
